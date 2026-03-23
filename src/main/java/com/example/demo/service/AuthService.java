@@ -1,10 +1,12 @@
 package com.example.demo.service;
 
-import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.example.demo.dto.UserDTO;
+import com.example.demo.model.User;
+import com.example.demo.repository.UserRepository;
 
 @Service
 public class AuthService {
@@ -15,8 +17,8 @@ public class AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // ✅ REGISTER (CLEAN)
-    public User register(User user) {
+    // ✅ REGISTER
+    public UserDTO register(User user) {
 
         // Encode password
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -29,11 +31,19 @@ public class AuthService {
         // Normalize role
         user.setRole(user.getRole().toUpperCase());
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        // 🔥 Return DTO (NO PASSWORD)
+        return new UserDTO(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail(),
+                savedUser.getRole()
+        );
     }
 
     // ✅ LOGIN
-    public User login(String email, String password) {
+    public UserDTO login(String email, String password) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -42,6 +52,12 @@ public class AuthService {
             throw new RuntimeException("Invalid credentials");
         }
 
-        return user;
+        // 🔥 Return DTO
+        return new UserDTO(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole()
+        );
     }
 }
