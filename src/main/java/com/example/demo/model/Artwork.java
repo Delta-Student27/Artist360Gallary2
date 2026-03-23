@@ -24,10 +24,9 @@ public class Artwork {
 
     @OneToMany(mappedBy = "artwork", cascade = CascadeType.ALL)
     private List<Like> likes;
-}
+
 
     // Getters & Setters
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
