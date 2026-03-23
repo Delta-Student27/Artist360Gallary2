@@ -15,42 +15,24 @@ public class AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // 🔥 REGISTER METHOD (UPDATED)
+    // ✅ REGISTER (CLEAN)
     public User register(User user) {
 
-        // ✅ Encode password
+        // Encode password
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        // ✅ Default role if not provided
+        // Default role
         if (user.getRole() == null || user.getRole().isEmpty()) {
             user.setRole("USER");
         }
 
-        // ✅ Normalize role (avoid case issues)
-        String role = user.getRole().toUpperCase();
-        user.setRole(role);
+        // Normalize role
+        user.setRole(user.getRole().toUpperCase());
 
-        // 🔥 If ARTIST → validate profile fields
-        if ("ARTIST".equals(role)) {
-
-            if (user.getArtistType() == null || user.getArtistType().isEmpty()) {
-                throw new RuntimeException("Artist type is required");
-            }
-
-            if (user.getBio() == null || user.getBio().isEmpty()) {
-                throw new RuntimeException("Artist bio is required");
-            }
-
-            if (user.getExperience() == null || user.getExperience().isEmpty()) {
-                throw new RuntimeException("Artist experience is required");
-            }
-        }
-
-        // ✅ Save user
         return userRepository.save(user);
     }
 
-    // 🔐 LOGIN METHOD (UNCHANGED BUT CLEAN)
+    // ✅ LOGIN
     public User login(String email, String password) {
 
         User user = userRepository.findByEmail(email)
