@@ -29,8 +29,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // ✅ Allow auth APIs without token
-        if (path.startsWith("/api/auth")) {
+        // ✅ Allow auth APIs and public artwork APIs without token
+        if (path.startsWith("/api/auth") ||
+            path.equals("/api/artworks") ||
+            path.startsWith("/api/artworks/artist") ||
+            path.equals("/api/artworks/trending")) {
+
             filterChain.doFilter(request, response);
             return;
         }

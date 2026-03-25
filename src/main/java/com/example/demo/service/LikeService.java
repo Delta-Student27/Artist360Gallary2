@@ -1,7 +1,11 @@
 package com.example.demo.service;
 
-import com.example.demo.model.*;
-import com.example.demo.repository.*;
+import com.example.demo.model.Artwork;
+import com.example.demo.model.Like;
+import com.example.demo.model.User;
+import com.example.demo.repository.ArtworkRepository;
+import com.example.demo.repository.LikeRepository;
+import com.example.demo.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,27 +19,39 @@ public class LikeService {
     private ArtworkRepository artworkRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private NotificationService notificationService;
 
-    public void likeArtwork(User user, Artwork artwork) {
+    public void likeArtwork(Long userId, Long artworkId) {
 
-        if (likeRepository.findByUserAndArtwork(user, artwork).isPresent()) {
+        // 🔹 Fetch User & Artwork from DB
+        User existingUser = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Artwork existingArtwork = artworkRepository.findById(artworkId)
+                .orElseThrow(() -> new RuntimeException("Artwork not found"));
+
+        // 🔹 Check if already liked
+        if (likeRepository.findByUserAndArtwork(existingUser, existingArtwork).isPresent()) {
             return; // already liked
         }
 
+        // 🔹 Save like
         Like like = new Like();
-        like.setUser(user);
-        like.setArtwork(artwork);
-
+        like.setUser(existingUser);
+        like.setArtwork(existingArtwork);
         likeRepository.save(like);
 
-        artwork.setLikesCount(artwork.getLikesCount() + 1);
-        artworkRepository.save(artwork);
+        // 🔹 Update artwork likes count
+        existingArtwork.setLikesCount(existingArtwork.getLikesCount() + 1);
+        artworkRepository.save(existingArtwork);
 
-        
+        // 🔹 Send notification to artist
         notificationService.sendNotification(
-                artwork.getArtist(),
-                user.getName() + " liked your artwork",
+                existingArtwork.getArtist(),
+                existingUser.getName() + " liked your artwork",
                 "LIKE"
         );
     }

@@ -23,8 +23,14 @@ public class SecurityConfig {
 
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // Public endpoints
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/api/artworks").permitAll()                 // GET all artworks
+                        .requestMatchers("/api/artworks/trending").permitAll()        // GET trending
+                        .requestMatchers("/api/artworks/artist").permitAll()          // POST by artist
+                        
+                        // Everything else requires authentication
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,7 +1,10 @@
 package com.example.demo.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.List;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 @Entity
 public class Artwork {
 
@@ -15,18 +18,22 @@ public class Artwork {
     private int likesCount;
     private String tags;
 
+    // Prevent infinite recursion when serializing
     @ManyToOne
     @JoinColumn(name = "artist_id")
+    @JsonIgnoreProperties({"followers","following","artworks","password"})
     private User artist;
 
     @OneToMany(mappedBy = "artwork", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Comment> comments;
 
     @OneToMany(mappedBy = "artwork", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Like> likes;
 
+    // ---------------- Getters & Setters ----------------
 
-    // Getters & Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
