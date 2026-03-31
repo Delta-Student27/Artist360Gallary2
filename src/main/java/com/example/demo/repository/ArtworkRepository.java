@@ -10,6 +10,8 @@ public interface ArtworkRepository extends JpaRepository<Artwork, Long> {
 
     List<Artwork> findByArtist(User artist);
 
+    List<Artwork> findByArtistId(Long artistId);
+
     List<Artwork> findByTitleContainingIgnoreCase(String keyword);
 
     List<Artwork> findTop10ByOrderByLikesCountDesc(); // 🔥 Trending

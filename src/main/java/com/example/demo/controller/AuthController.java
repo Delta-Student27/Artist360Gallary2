@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.config.JwtUtil;
+import com.example.demo.dto.AdminRegisterDTO;
 import com.example.demo.dto.UserDTO;
 import com.example.demo.model.User;
 import com.example.demo.service.AuthService;
@@ -23,12 +24,23 @@ public class AuthController {
     private AuthService authService;
 
     @Autowired
-    private JwtUtil jwtUtil; // ✅ ADD THIS
+    private JwtUtil jwtUtil;
 
-    // ✅ REGISTER
+    // ✅ REGISTER - Regular User
     @PostMapping("/register")
     public UserDTO register(@RequestBody User user) {
         return authService.register(user);
+    }
+
+    // ✅ REGISTER - Admin (with secret key)
+    @PostMapping("/admin/register")
+    public UserDTO registerAdmin(@RequestBody AdminRegisterDTO adminData) {
+        User user = new User();
+        user.setName(adminData.getName());
+        user.setEmail(adminData.getEmail());
+        user.setPassword(adminData.getPassword());
+        
+        return authService.registerAdmin(user, adminData.getAdminSecretKey());
     }
 
     // ✅ LOGIN WITH JWT
@@ -46,7 +58,7 @@ public class AuthController {
             return Map.of(
                     "message", "Login successful",
                     "user", user,
-                    "token", token // ✅ RETURN TOKEN
+                    "token", token
             );
 
         } catch (Exception e) {
